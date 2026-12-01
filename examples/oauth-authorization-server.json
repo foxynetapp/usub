@@ -1,0 +1,11 @@
+{
+  "issuer": "https://panel.example.com",
+  "authorization_endpoint": "https://panel.example.com/oauth/authorize",
+  "token_endpoint": "https://panel.example.com/oauth/token",
+  "response_types_supported": ["code"],
+  "grant_types_supported": ["authorization_code", "refresh_token"],
+  "code_challenge_methods_supported": ["S256"],
+  "token_endpoint_auth_methods_supported": ["none"],
+  "authorization_response_iss_parameter_supported": true,
+  "usub_subscription_url": "https://panel.example.com/usub/subscription"
+}

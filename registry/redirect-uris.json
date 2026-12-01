@@ -1,0 +1,20 @@
+{
+  "description": "USUB default redirect URI policy for login (SPEC.md, section 10.3). A panel accepts a redirect_uri when it matches one of the `always` patterns as a whole string, or when it equals, character for character, one of the `redirect_uris` of the `clients` entry whose `client_id` is the request's client_id. Every other redirect_uri is rejected. Patterns are regular expressions in the common subset of ECMAScript, PCRE and Python; apply them to the whole string, case-sensitively, and make sure the end anchor does not accept a trailing line break (Python: re.fullmatch; PHP: the D modifier, with a delimiter such as # that the patterns do not contain).",
+  "version": 1,
+  "always": [
+    {
+      "kind": "loopback",
+      "description": "RFC 8252, 7.3. http, the host 127.0.0.1 or [::1], a port (any), an optional path. No user info, no query, no fragment. `localhost` is not accepted.",
+      "pattern": "^http://(127\\.0\\.0\\.1|\\[::1\\]):[0-9]{1,5}(/[A-Za-z0-9._~/-]*)?$",
+      "example": "http://127.0.0.1:49152/callback"
+    },
+    {
+      "kind": "private-use-scheme",
+      "description": "RFC 8252, 7.1. A lower-case scheme with at least one dot (the reverse of a domain name the app's author controls), then ':/' and a path. No authority ('://'), no query, no fragment.",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+:/[A-Za-z0-9._~-][A-Za-z0-9._~/-]*$",
+      "example": "com.example.app:/oauth/callback"
+    }
+  ],
+  "clients_description": "Claimed https redirect URIs (RFC 8252, 7.2: Android App Links, Apple Universal Links), per client app. An https redirect URI is accepted only when it is listed here, or in a panel's own list. Each entry: `client_id` (the app's reverse-DNS id, as it sends it), `name` (the app's public name), `redirect_uris` (https URLs without query or fragment, all on `proof_domain`), `proof_domain` (the host whose /.well-known/assetlinks.json and /.well-known/apple-app-site-association name the app, which proves that the app's author controls those URLs). Entries are added by pull request to the USUB repository; a maintainer checks the two association files before merging. An entry gives an app nothing but a working https redirect: it is not a client registration, and no panel may require an app to be listed.",
+  "clients": []
+}
