@@ -1,0 +1,39 @@
+name: Change proposal
+description: Propose a new field, protocol, status code or rule for the standard.
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What a client, a panel or a user cannot do today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The fields or rules you would add, with names, types, defaults and limits. A sketch of the `.proto` change helps.
+    validations:
+      required: true
+  - type: textarea
+    id: engines
+    attributes:
+      label: Engines and references
+      description: For a protocol or engine option, link the engine documentation or source it mirrors (Xray-core, sing-box, WireGuard, OpenVPN, the OS VPN stack).
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Compatibility
+      description: How old clients that do not know the change behave.
+      options:
+        - They ignore it, and nothing on the wire changes.
+        - They would misconfigure a server, so it needs a `requires` token.
+        - It cannot be additive and needs a new major version.
+        - Not sure.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

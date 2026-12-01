@@ -1,0 +1,47 @@
+name: Redirect registry entry
+description: List your app's claimed https redirect URIs in registry/redirect-uris.json.
+labels: ["registry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Loopback (`http://127.0.0.1:<port>/…`) and private-use-scheme (`com.example.app:/…`) redirects work without an entry.
+        An entry is only needed for an https redirect (Android App Links, Apple Universal Links). See CONTRIBUTING.md.
+  - type: input
+    id: client_id
+    attributes:
+      label: client_id
+      description: The reverse-DNS id your app sends as `client_id`.
+      placeholder: com.example.vpnapp
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: App name
+      placeholder: Example VPN App
+    validations:
+      required: true
+  - type: textarea
+    id: redirect_uris
+    attributes:
+      label: Redirect URIs
+      description: One per line. https, on the proof domain, without a query or a fragment.
+      placeholder: https://app.example.com/oauth/callback
+    validations:
+      required: true
+  - type: input
+    id: proof_domain
+    attributes:
+      label: Proof domain
+      description: The host whose /.well-known/assetlinks.json and /.well-known/apple-app-site-association name your app.
+      placeholder: app.example.com
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: Both association files on the proof domain name this app, and I can change them.
+          required: true

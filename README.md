@@ -47,6 +47,7 @@ USUB puts all of it in one typed message:
 | [`examples/partial.json`](examples/partial.json) | A partial body that updates only `limits`. |
 | [`examples/oauth-authorization-server.json`](examples/oauth-authorization-server.json) | A provider's OAuth 2.0 authorization server metadata (RFC 8414) with the USUB member. A login starts from this document. It is plain JSON as RFC 8414 defines it. The exchanges are shown as HTTP in [SPEC.md §10](SPEC.md#10-login). |
 | [`registry/redirect-uris.json`](registry/redirect-uris.json) | The default redirect URI policy for panels: the forms that are always accepted, and the list of claimed https redirects of client apps ([SPEC.md §10.3](SPEC.md#103-the-authorization-request)). |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to propose a change, the rules every change follows, how to check it, and how to add a registry entry. |
 
 ## A quick look
 
