@@ -31,7 +31,8 @@ USUB puts all of it in one typed message:
   costs a few dozen bytes.
 - **Two ways to subscribe:** a URL with a token, which is the simplest, or a login on the provider's own web page.
   Login is OAuth 2.0 authorization code with PKCE and RFC 8414 discovery, in the standard wire format, with no client
-  registration. After a login no URL contains a secret, and the client does not see a password.
+  registration. It runs on an issuer of its own (`https://<host>/usub`), next to any other OAuth flow the provider
+  runs. After a login no URL contains a secret, and the client does not see a password.
 - **Optional signing:** Ed25519 over the bytes as served, key pinning, signed link moves and backup URLs.
 - **Two encodings of one schema:** binary protobuf and proto3 JSON. A panel can emit JSON with no protobuf tooling.
 - **Coexists with legacy formats:** the same URL keeps serving share links to apps that do not ask for USUB.

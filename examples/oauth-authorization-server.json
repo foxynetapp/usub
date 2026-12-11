@@ -1,7 +1,7 @@
 {
-  "issuer": "https://panel.example.com",
-  "authorization_endpoint": "https://panel.example.com/oauth/authorize",
-  "token_endpoint": "https://panel.example.com/oauth/token",
+  "issuer": "https://panel.example.com/usub",
+  "authorization_endpoint": "https://panel.example.com/usub/oauth/authorize",
+  "token_endpoint": "https://panel.example.com/usub/oauth/token",
   "response_types_supported": ["code"],
   "grant_types_supported": ["authorization_code", "refresh_token"],
   "code_challenge_methods_supported": ["S256"],

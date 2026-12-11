@@ -400,7 +400,7 @@ These members belong to the OAuth 2.0 documents of a login (SPEC.md §10), which
 
 | Metadata member (RFC 8414) | Default |
 |---|---|
-| `issuer` | required; the login URL must be this issuer's well-known URL |
+| `issuer` | required; the login URL must be this issuer's well-known URL. For a provider address, `https://<host>/usub` |
 | `authorization_endpoint`, `token_endpoint` | required; each on the issuer's origin |
 | `usub_subscription_url` | required; on the issuer's origin. Its presence marks the document as a USUB login |
 | `code_challenge_methods_supported` | required, with `"S256"` in it; the client refuses to log in otherwise |
