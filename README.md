@@ -19,8 +19,8 @@ USUB puts all of it in one typed message:
   AnyTLS, SSH, MASQUE (WARP included), WireGuard, AmneziaWG, OpenVPN, OpenConnect, Tailscale, Tailcat, Tor, IKEv2,
   L2TP/IPsec, SSTP, PPTP, SOCKS5 (socks5 / socks5h) and HTTP/HTTPS proxies, with ShadowTLS as a carrier. The list
   covers every client protocol of Xray-core and sing-box. The format has no raw config blobs.
-- **Server metadata:** tags, exit and entry country, city, usage multiplier, status (recommended, deprecated,
-  maintenance).
+- **Server metadata:** tags, exit and entry country, city, usage multiplier, load, status (recommended, deprecated,
+  maintenance, new).
 - **Provider-defined balancers:** failover or lowest-latency over any servers, with health checks.
 - **Account and limits:** plan, expiry, state, traffic used and allowed, concurrent devices. The format has no device
   ids.
