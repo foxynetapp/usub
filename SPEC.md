@@ -32,8 +32,9 @@ described in RFC 2119 and RFC 8174 when, and only when, they appear in all capit
 | **Panel** | The provider's software that serves subscriptions (or a static host holding a file). |
 | **Client** | The app on the user's device that imports and refreshes a subscription. |
 | **Subscription URL** | The https URL the client fetches. With a URL token it contains the secret and is a bearer credential. After a login (§10) it holds no secret, and the client fetches it with an access token. |
-| **Issuer** | The provider's OAuth 2.0 issuer identifier: an https URL without query or fragment, usually `https://<host>` (§10.2). |
-| **Login URL** | The URL of the issuer's authorization server metadata (RFC 8414): `https://<host>/.well-known/oauth-authorization-server`. A login starts there (§10.2). |
+| **Issuer** | The OAuth 2.0 issuer identifier of the provider's USUB authorization server: an https URL without query or fragment, usually `https://<host>/usub` (§10.2). |
+| **USUB authorization server** | The authorization server at the issuer, with its two endpoints. The rules of §10 and §8.8 bind it, and no other OAuth server the provider runs (§10). |
+| **Login URL** | The URL of the issuer's authorization server metadata (RFC 8414), usually `https://<host>/.well-known/oauth-authorization-server/usub`. A login starts there (§10.2). |
 | **Login** | One authorization by the user on the provider's web page. It yields tokens of its own, which the provider can revoke alone (§10.1). |
 | **Access token**, **refresh token** | OAuth 2.0 tokens. The client sends the access token with every fetch of a login's subscription, and uses the refresh token to obtain a new access token (§10.6). |
 | **Body** | One `Subscription` message, in binary protobuf or proto3 JSON. |
@@ -674,7 +675,7 @@ usub://login?url=<url>[&key=<key>]
 - When the user opens the link, the client fetches the metadata (§10.2) and shows the host. A client MUST NOT open
   the browser before the user has confirmed, and it saves nothing until a login succeeds.
 
-Example: `usub://login?url=https%3A%2F%2Fpanel.example.com%2F.well-known%2Foauth-authorization-server`
+Example: `usub://login?url=https%3A%2F%2Fpanel.example.com%2F.well-known%2Foauth-authorization-server%2Fusub`
 
 #### When several apps register `usub://`
 
@@ -1020,6 +1021,11 @@ the provider, the provider's page is the only barrier between that app and a tok
   Secret Service). It MUST NOT log them, put them in a URL, show them, or include them in anything the user exports
   or shares (§8.4). The client deletes them with the subscription.
 - Panels store tokens hashed and MUST NOT log them (§9).
+- A USUB token gives access to the subscription only (§10.1). A panel that runs other authorization servers or
+  other OAuth flows on any origin MUST NOT accept their tokens at the subscription URL, its `.sig` file or the
+  logout request, and MUST NOT accept a token of the USUB authorization server anywhere else. A token that a
+  client keeps on a VPN device must not open an API, an AI connector or an account page, and theirs must not
+  fetch a subscription.
 
 **Signing.** The metadata and the token responses are unsigned and are protected by TLS. Signing protects the
 subscription that the login leads to:
@@ -1099,7 +1105,14 @@ if ($brand !== $this->brandVersion()) {            // provider-wide; cached in m
   `client_id`, the redirect URI check, the label, the metadata member and the subscription endpoint.
 - **One origin.** The issuer, the metadata, both endpoints and the subscription URL share one origin (§8.8). The
   metadata is the same for every user and can be a static file. A library that publishes it only as
-  `/.well-known/openid-configuration` needs an alias at `/.well-known/oauth-authorization-server`.
+  `/.well-known/openid-configuration` needs an alias at `/.well-known/oauth-authorization-server/usub`.
+- **Other OAuth flows.** The issuer `https://<host>/usub` keeps USUB apart from what else the host runs (§10). An
+  authorization server at the root, or at another path, for an API, an AI connector or single sign-on, keeps its
+  own registration, scopes and redirect rules. USUB asks of it only that it accepts no USUB token (§8.8). Route
+  `/.well-known/oauth-authorization-server/usub` to the USUB metadata before any catch-all route for well-known
+  paths. Give the USUB authorization server its own endpoints, or make a shared library apply the rules of §10.3
+  only to requests that arrive at them. Keep the two kinds of token apart (§8.8): with one token store, a scope
+  or an audience that each protected endpoint checks is enough.
 - **Metadata lists.** Publish `"none"`, `"S256"` and `"code"` in the metadata lists (§10.2), also when the library
   offers more. Clients look for these values and ignore the others.
 - **Scopes.** Clients send no `scope`. If the library refuses to issue a token without one, give it a default
@@ -1170,6 +1183,14 @@ parameter, `usub_label` (§10.4).
 
 Login is OPTIONAL for panels and for clients.
 
+**Scope of the rules.** A provider may run other OAuth flows on the same host: an API, an AI connector, single
+sign-on. USUB login therefore has an authorization server of its own, the **USUB authorization server**, at its
+own issuer, usually `https://<host>/usub` (§10.2). Every rule in this section and in §8.8 that binds "a panel"
+binds the USUB authorization server and the subscription endpoint, and nothing else. Other authorization servers
+on the same origin keep their own rules for registration, scopes and redirect URIs, and they place no requirement
+on the USUB one. The USUB authorization server may share code, a user database or a login page with them; it must
+not share their client rules or their tokens (§8.8).
+
 ### 10.1 What a login yields
 
 A login yields a token response (§10.4) with an access token and, optionally, a refresh token. The subscription
@@ -1189,18 +1210,22 @@ well-known URL. That URL is the login URL. A client reaches it from any of three
 
 | The user gives | The client |
 |---|---|
-| A **provider address**: a host name with no scheme and no path (`example.com`), with an optional port. | Takes `https://<host>` as the issuer and fetches `https://<host>/.well-known/oauth-authorization-server`. If the answer is anything other than valid metadata, the provider offers no login at this address. |
+| A **provider address**: a host name with no scheme and no path (`example.com`), with an optional port. | Takes `https://<host>/usub` as the issuer and fetches `https://<host>/.well-known/oauth-authorization-server/usub`. If the answer is anything other than valid metadata, the provider offers no login at this address. |
 | A **login link** `usub://login?url=…` (§6.8), clicked, pasted or scanned. | Fetches `url`. The answer must be valid metadata. |
 | An **https URL**, pasted. | Fetches it as for any import. The answer tells the client what the URL is (§6.3): a subscription is imported, and metadata starts a login. |
 
 The login URL is built from the issuer as RFC 8414 §3.1 specifies: `/.well-known/oauth-authorization-server` is
-inserted between the host and the issuer's path. For the usual issuer without a path, `https://panel.example.com`,
-it is `https://panel.example.com/.well-known/oauth-authorization-server`. For `https://panel.example.com/t1` it is
-`https://panel.example.com/.well-known/oauth-authorization-server/t1`. A provider address always means the issuer
-without a path. A client tries no other well-known path.
+inserted between the host and the issuer's path. For the usual issuer `https://panel.example.com/usub` it is
+`https://panel.example.com/.well-known/oauth-authorization-server/usub`. A provider address always means that
+issuer, with the path `/usub`. A client tries no other well-known path: the document at the root belongs to
+whatever other authorization server the host runs, if any (§10).
+
+A panel MAY use another issuer, with another path or none, for example `https://panel.example.com/t1` with the
+login URL `https://panel.example.com/.well-known/oauth-authorization-server/t1`. Such a login is then reached
+only through a login link or a pasted login URL, not through a provider address.
 
 ```
-GET /.well-known/oauth-authorization-server HTTP/1.1
+GET /.well-known/oauth-authorization-server/usub HTTP/1.1
 Host: panel.example.com
 User-Agent: <ClientName>/<version> (<platform>)
 Accept: application/json
@@ -1212,9 +1237,9 @@ Content-Type: application/json
 ```
 ```json
 {
-  "issuer": "https://panel.example.com",
-  "authorization_endpoint": "https://panel.example.com/oauth/authorize",
-  "token_endpoint": "https://panel.example.com/oauth/token",
+  "issuer": "https://panel.example.com/usub",
+  "authorization_endpoint": "https://panel.example.com/usub/oauth/authorize",
+  "token_endpoint": "https://panel.example.com/usub/oauth/token",
   "response_types_supported": ["code"],
   "grant_types_supported": ["authorization_code", "refresh_token"],
   "code_challenge_methods_supported": ["S256"],
@@ -1231,7 +1256,7 @@ client that this authorization server serves a USUB subscription.
 
 | Member | A panel | A client |
 |---|---|---|
-| `issuer` | MUST send. | MUST check that the login URL is the well-known URL of this issuer (RFC 8414 §3.3). For a provider address, `issuer` is then exactly `https://<host>`. |
+| `issuer` | MUST send. | MUST check that the login URL is the well-known URL of this issuer (RFC 8414 §3.3). For a provider address, `issuer` is then exactly `https://<host>/usub`. |
 | `authorization_endpoint` | MUST send. | Opens this page in the browser (§10.3). |
 | `token_endpoint` | MUST send. | Exchanges the code and refreshes tokens here (§10.4). |
 | `usub_subscription_url` | MUST send. | Fetches the subscription here with the access token (§10.5). The URL holds no secret. |
@@ -1268,7 +1293,7 @@ query the URL already has:
 | `code_challenge_method` | `S256`. No other method is allowed. |
 
 ```
-https://panel.example.com/oauth/authorize?response_type=code
+https://panel.example.com/usub/oauth/authorize?response_type=code
     &client_id=com.example.app
     &redirect_uri=http%3A%2F%2F127.0.0.1%3A49152%2Fcallback
     &state=EXAMPLESTATE
@@ -1280,7 +1305,7 @@ The line breaks are for reading only. The provider decides what happens on the p
 second step, captcha, password reset, sign-up. When the user is done, the browser is sent to the redirect URI:
 
 ```
-http://127.0.0.1:49152/callback?code=EXAMPLECODE&state=EXAMPLESTATE&iss=https%3A%2F%2Fpanel.example.com
+http://127.0.0.1:49152/callback?code=EXAMPLECODE&state=EXAMPLESTATE&iss=https%3A%2F%2Fpanel.example.com%2Fusub
 ```
 
 When the user refused or the request failed, the callback carries `error` (for example `access_denied`) in place
@@ -1298,8 +1323,9 @@ than `S256`. The method has no default and must be written out. The panel may re
 `[A-Za-z0-9._-]`, the same for every installation. It is informational. A panel shows it in the user's list of
 logins and binds the code to it.
 
-- Panels MUST NOT require registration, MUST NOT reject an unknown `client_id`, and MUST NOT grant or refuse
-  anything because of its value.
+- The USUB authorization server MUST NOT require registration, MUST NOT reject an unknown `client_id`, and MUST
+  NOT grant or refuse anything because of its value. Another authorization server of the same provider may
+  register its clients; a USUB client never uses such a registration.
 - An open standard has no registry in which every client could be entered at every panel, and a public client
   cannot prove its id in any case (RFC 8252 §8.6). The protection comes from PKCE and from the user's action on
   the page.
@@ -1338,7 +1364,7 @@ these two forms without registration:
 The client exchanges the code at `token_endpoint` (RFC 6749 §4.1.3) in a form-encoded `POST`:
 
 ```
-POST /oauth/token HTTP/1.1
+POST /usub/oauth/token HTTP/1.1
 Host: panel.example.com
 User-Agent: <ClientName>/<version> (<platform>)
 Content-Type: application/x-www-form-urlencoded
@@ -1441,7 +1467,7 @@ USUB-Base: "<the same ETag>"
 **Token refresh.** A client MUST support the refresh token grant (RFC 6749 §6):
 
 ```
-POST /oauth/token HTTP/1.1
+POST /usub/oauth/token HTTP/1.1
 Host: panel.example.com
 Content-Type: application/x-www-form-urlencoded
 Accept: application/json
@@ -1530,9 +1556,12 @@ HTTP/1.1 204 No Content
 - **PKCE** makes this safe for public clients, which have no secrets and no registration.
 - **The exact OAuth wire format** lets a panel or a client use an existing library for the part where mistakes
   cost most.
-- **OAuth metadata (RFC 8414)** is the standard way of discovery. Server libraries publish it, client libraries
-  read it, and a provider that already runs an authorization server adds one member to a document it serves
-  anyway.
+- **OAuth metadata (RFC 8414)** is the standard way of discovery. Server libraries publish it and client
+  libraries read it.
+- **An issuer of its own** (`/usub`) lets USUB login sit next to any other OAuth flow on the same host. USUB needs
+  rules that an API or an AI connector does not want (no registration, any `client_id`, fixed redirect forms, no
+  scopes), and they need rules USUB does not want. RFC 8414 issuers with a path give each its own document and
+  endpoints, and nothing on the wire has to mark a request as a USUB one.
 - **Tokens in a header** keep the secret out of URLs, and so out of logs, histories, screenshots and shared links.
 
 The following are deliberately left out:
