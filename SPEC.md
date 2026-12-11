@@ -189,7 +189,8 @@ Every server has one, balancers included.
 | `entry_country` | Where the client connects first, when different (a relay): shown as entry → exit. |
 | `city` | Next to the flag. |
 | `traffic_multiplier` | A "×2" label that the user can sort and filter by. It is for display: the panel does the accounting, and a client MUST NOT estimate usage from it. |
-| `status`, `status_message`, `status_until` | One of recommended, deprecated or maintenance. A server has one status; any other label is a tag. |
+| `load_percent` | Server load, 0 to 100 (a bar or "73%") that the user can sort by. Not set = nothing shown. It is a snapshot from the refresh; the client does not poll for it. |
+| `status`, `status_message`, `status_until` | One of recommended, deprecated, maintenance or new. A server has one status; any other label is a tag. |
 
 Countries are ISO 3166-1 alpha-2, upper case. The country fields carry the flag, so a name needs no flag emoji.
 
@@ -197,7 +198,8 @@ Status behaviour, for clients that select servers automatically:
 
 - *recommended* is preferred when latencies are close;
 - *deprecated* is used only when nothing else works;
-- *maintenance* is skipped by automatic selection and by balancers.
+- *maintenance* is skipped by automatic selection and by balancers;
+- *new* is only a label: selection treats it as a server with no status.
 
 The user MUST still be able to connect to any server by hand.
 
@@ -434,7 +436,9 @@ of `domain` (the domain and its subdomains), `full_domain`, `keyword`, `regex`, 
 with an unknown action is dropped.
 
 Routing is the subscription's provider layer. The user's own rules and settings sit above it and always win. Rule-set
-files are fetched in the background and MUST match their `sha256`.
+files are fetched in the background and MUST match their `sha256`. A client re-downloads a rule set only when its
+`updated_at` is newer than the copy it holds or its `sha256` has changed; with `updated_at` unset it compares
+`sha256` only.
 
 ### 4.13 `Dns`
 

@@ -80,6 +80,7 @@ Any field not listed here is **off / none / empty** when unset.
 | `Server` config | required: exactly one |
 | `Display.name` | required |
 | `Display.traffic_multiplier` | `1` |
+| `Display.load_percent` | none: no load shown |
 | `Display.status` | `STATUS_UNSPECIFIED`: normal |
 | `Display.status_until` | `0`: unknown |
 | `Display.entry_country` | same as `exit_country` (no relay) |
@@ -365,6 +366,7 @@ A client MAY let the user override the health-check defaults for all balancers.
 | `rule_sets` | none |
 | `Rule.action` | required; an unset or unknown action drops the rule |
 | `RuleSet.sha256` | required |
+| `RuleSet.updated_at` | `0`: unknown (compare `sha256` only) |
 
 ## `Dns`
 
