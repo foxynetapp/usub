@@ -1,5 +1,7 @@
 # USUB: Universal Subscription
 
+![A USUB body in JSON next to the same subscription shown in Foxy](docs/images/usub-hero.png)
+
 An open, typed subscription format for VPN and proxy clients. One body describes a user's whole subscription:
 servers for 25 protocols, account, usage and limits, branding, an announcement, and provider routing and DNS.
 
